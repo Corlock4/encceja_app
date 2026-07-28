@@ -32,10 +32,10 @@ def verificar_senha():
 if not verificar_senha():
     st.stop()
 
-# Configuração da página
+# Configuração da página (layout centered é ótimo para mobile)[cite: 3]
 st.set_page_config(page_title="Cronograma ENCCEJA", page_icon="📚", layout="centered")
 
-# Cronograma completo conforme PDF
+# Cronograma completo conforme PDF[cite: 3]
 cronograma = {
     "Monday": [
         "Matemática: 4 Operações Básicas e Porcentagem",
@@ -69,19 +69,19 @@ cronograma = {
 progress_file = "progresso.txt"
 data_inicio = datetime.date(2026, 6, 15)
 
-# Inicializa a data selecionada no estado da sessão do Streamlit
+# Inicializa a data selecionada no estado da sessão do Streamlit[cite: 3]
 if 'data_selecionada' not in st.session_state:
     st.session_state.data_selecionada = datetime.date.today()
 
-st.title("📚 Cronograma ENCCEJA")
+st.title("📚 Cronograma ENCCEJA")[cite: 3]
 
-# Barra lateral para navegação de data rápida ou ver andamento
+# Barra lateral para navegação rápida[cite: 3]
 st.sidebar.header("📅 Navegação")
-if st.sidebar.button("Ir para o Dia de Hoje"):
+if st.sidebar.button("Ir para o Dia de Hoje", use_container_width=True):
     st.session_state.data_selecionada = datetime.date.today()
     st.rerun()
 
-# Cálculo do ciclo baseado na data selecionada
+# Cálculo do ciclo baseado na data selecionada[cite: 3]
 hoje = st.session_state.data_selecionada
 dias_passados = (hoje - data_inicio).days
 semana_atual = (dias_passados // 7) % 4
@@ -93,55 +93,51 @@ dias_pt = {
 }
 
 data_formatada = hoje.strftime("%d/%m/%Y")
-st.subheader(f"{dias_pt.get(dia_eng, dia_eng)} ({data_formatada})")
-st.write(f"**Ciclo:** Semana {semana_atual + 1}")
+st.subheader(f"{dias_pt.get(dia_eng, dia_eng)} ({data_formatada})")[cite: 3]
+st.write(f"**Ciclo:** Semana {semana_atual + 1}")[cite: 3]
 
-# Seleção do tema do dia
+# Seleção do tema do dia[cite: 3]
 if dia_eng in ["Monday", "Tuesday", "Wednesday", "Thursday"]:
     tema = cronograma[dia_eng][semana_atual]
 else:
     tema = cronograma[dia_eng][0]
 
-st.info(f"**Matéria do Dia:**\n\n{tema}")
+st.info(f"**Matéria do Dia:**\n\n{tema}")[cite: 3]
 
-# Botões de Ação
-col1, col2 = st.columns(2)
+# --- MELHORIA MOBILE: Botões Empilhados para facilitar o toque ---
+url_pesquisa = f"https://www.google.com/search?q=exercícios+explicação+encceja+{tema.replace(' ', '+')}"
+st.link_button("🔎 PESQUISAR MATERIAL", url_pesquisa, use_container_width=True)
 
-with col1:
-    url_pesquisa = f"https://www.google.com/search?q=exercícios+explicação+encceja+{tema.replace(' ', '+')}"
-    st.link_button("🔎 PESQUISAR MATERIAL", url_pesquisa, use_container_width=True)
+if st.button("✅ TERMINEI O ESTUDO", use_container_width=True, type="primary"):
+    with open(progress_file, "a") as f:
+        f.write(f"{hoje}: Concluído\n")
+    st.success("Estudo registrado com sucesso! Bom descanso!")
 
-with col2:
-    if st.button("✅ TERMINEI O ESTUDO", use_container_width=True, type="primary"):
-        with open(progress_file, "a") as f:
-            f.write(f"{hoje}: Concluído\n")
-        st.success("Estudo registrado com sucesso! Bom descanso!")
-
-# Seção de Simulados / Questões
+# Seção de Simulados / Questões[cite: 3]
 if dia_eng == "Sunday" or "Simulado" in tema:
     url_simulado = f"https://www.google.com/search?q=provas+anteriores+encceja+{tema.replace(' ', '+')}+pdf"
     st.link_button("📝 ABRIR SIMULADO / PROVA NO NAVEGADOR", url_simulado, use_container_width=True)
 
-st.divider()
+st.divider()[cite: 3]
 
-# Seção de Andamento / Calendário
+# Seção de Andamento / Calendário[cite: 3]
 st.subheader("📊 Meu Andamento (Calendário)")
-st.write("Clique em uma data no calendário abaixo para alterar o dia de estudo:")
+st.write("Toque em uma data no calendário abaixo para alterar o dia de estudo:")
 
-# Controles de Mês/Ano para o calendário
+# Controles de Mês/Ano empilhados ou lado a lado otimizados[cite: 3]
 col_m1, col_m2 = st.columns(2)
 with col_m1:
     ano_calc = st.number_input("Ano", min_value=2026, max_value=2030, value=hoje.year)
 with col_m2:
     mes_calc = st.number_input("Mês", min_value=1, max_value=12, value=hoje.month)
 
-# Leitura de dias concluídos
+# Leitura de dias concluídos[cite: 3]
 concluidos = []
 if os.path.exists(progress_file):
     with open(progress_file, "r") as f:
         concluidos = [linha.split(':')[0].strip() for linha in f.readlines()]
 
-# Desenha o calendário em grid usando colunas do Streamlit
+# Desenha o calendário em grid usando colunas do Streamlit[cite: 3]
 cal = calendar.monthcalendar(ano_calc, mes_calc)
 dias_semana = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
@@ -157,7 +153,7 @@ for semana in cal:
         else:
             data_atual = datetime.date(ano_calc, mes_calc, dia)
 
-            # Define o emoji de status para o botão do dia
+            # Define o emoji de status para o botão do dia[cite: 3]
             if str(data_atual) in concluidos:
                 rotulo = f"🟢 {dia}"
             elif data_atual == datetime.date.today():
@@ -166,5 +162,7 @@ for semana in cal:
                 rotulo = f"⚪ {dia}"
 
             if cols[idx].button(rotulo, key=f"btn_{data_atual}", use_container_width=True):
+                st.session_state.data_selecionada = data_atual
+                st.rerun()
                 st.session_state.data_selecionada = data_atual
                 st.rerun()
