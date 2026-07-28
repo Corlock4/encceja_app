@@ -3,6 +3,35 @@ import datetime
 import os
 import calendar
 
+def verificar_senha():
+    def senha_correta():
+        # Compara o que você digitou com o que está guardado no cofre secreto da nuvem
+        if st.session_state["username"] == st.secrets["USER_ADMIN"] and st.session_state["password"] == st.secrets["SENHA_ADMIN"]:
+            st.session_state["password_correct"] = True
+            del st.session_state["password"]
+            del st.session_state["username"]
+        else:
+            st.session_state["password_correct"] = False
+
+    if "password_correct" not in st.session_state:
+        st.subheader("🔐 Área Restrita - Painel ENCCEJA")
+        st.text_input("Usuário", key="username")
+        st.text_input("Senha", type="password", key="password")
+        st.button("Entrar", on_click=senha_correta)
+        return False
+    elif not st.session_state["password_correct"]:
+        st.subheader("🔐 Área Restrita - Painel ENCCEJA")
+        st.text_input("Usuário", key="username")
+        st.text_input("Senha", type="password", key="password")
+        st.button("Entrar", on_click=senha_correta)
+        st.error("😕 Usuário ou senha incorretos")
+        return False
+    else:
+        return True
+
+if not verificar_senha():
+    st.stop()
+
 # Configuração da página
 st.set_page_config(page_title="Cronograma ENCCEJA", page_icon="📚", layout="centered")
 
