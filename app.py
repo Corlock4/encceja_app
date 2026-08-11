@@ -73,7 +73,7 @@ data_inicio = datetime.date(2026, 6, 15)
 if 'data_selecionada' not in st.session_state:
     st.session_state.data_selecionada = datetime.date.today()
 
-st.title("📚 Cronograma ENCCEJA")[cite: 3]
+st.title("📚 Cronograma ENCCEJA")#[cite: 3]
 
 # Barra lateral para navegação rápida[cite: 3]
 st.sidebar.header("📅 Navegação")
